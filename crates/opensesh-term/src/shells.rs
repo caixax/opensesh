@@ -121,8 +121,9 @@ fn is_executable(path: &Path) -> bool {
 /// mark), or UTF-8 when `WSL_UTF8=1`. Docker Desktop's own distributions are left out.
 #[must_use]
 pub fn wsl_distributions(output: &[u8]) -> Vec<String> {
-    let utf16 =
-        output.len() >= 2 && output.len() % 2 == 0 && output.chunks(2).any(|pair| pair[1] == 0);
+    let utf16 = output.len() >= 2
+        && output.len().is_multiple_of(2)
+        && output.chunks(2).any(|pair| pair[1] == 0);
     let text = if utf16 {
         let units: Vec<u16> = output
             .chunks_exact(2)

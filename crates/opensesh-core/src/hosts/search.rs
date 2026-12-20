@@ -348,7 +348,7 @@ pub fn sample_hosts(count: usize) -> HostsFile {
             group: Some(format!("G{region:02}{env}")),
             address: format!("10.{}.{}.{}", region, n / 250 % 250, n % 250 + 1),
             tags: vec![role.to_owned(), regions[region].to_owned()],
-            favorite: n % 37 == 0,
+            favorite: n.is_multiple_of(37),
             ..Host::default()
         });
     }

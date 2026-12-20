@@ -557,7 +557,7 @@ fn flood(row: &mut RowWriter<'_>, palette: &Palette, seed: u64) {
         };
         for _ in 0..run {
             let value = next();
-            let ch = if value % 6 == 0 {
+            let ch = if value.is_multiple_of(6) {
                 ' '
             } else {
                 char::from(33 + (value % 94) as u8)

@@ -87,12 +87,12 @@ fn key_material(key: &PrivateKey) -> Vec<(String, Vec<u8>)> {
     }
     if let Some(rsa) = data.rsa() {
         for (name, value) in [
-            ("rsa d", &rsa.private.d),
-            ("rsa p", &rsa.private.p),
-            ("rsa q", &rsa.private.q),
-            ("rsa iqmp", &rsa.private.iqmp),
+            ("rsa d", rsa.private().d()),
+            ("rsa p", rsa.private().p()),
+            ("rsa q", rsa.private().q()),
+            ("rsa iqmp", rsa.private().iqmp()),
         ] {
-            out.push((name.to_owned(), value.as_positive_bytes().unwrap().to_vec()));
+            out.push((name.to_owned(), value.as_bytes().to_vec()));
         }
     }
     out.push((

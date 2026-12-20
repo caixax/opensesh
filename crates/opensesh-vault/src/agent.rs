@@ -123,7 +123,7 @@ pub fn parse_answer(payload: &[u8]) -> Result<Vec<KeyInfo>, AgentError> {
         let comment = read_string(&mut rest)?;
         match PublicKey::from_bytes(blob) {
             Ok(mut key) => {
-                key.set_comment(String::from_utf8_lossy(comment));
+                key.set_comment(String::from_utf8_lossy(comment).as_ref());
                 keys.push(keys::public_info(&key));
             }
             Err(error) => tracing::debug!("skipped an agent key: {error}"),

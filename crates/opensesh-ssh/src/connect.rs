@@ -560,20 +560,11 @@ impl<'a> AuthSession<'a> {
             let Some(key) = load_key_file(file, &self.hop.auth, asker).await? else {
                 continue;
             };
-            let key = Arc::new(key);
-            let certificate = certificate_for(file);
-            let result = match certificate {
-                Some(cert) => {
-                    handle
-                        .authenticate_openssh_cert(&user, Arc::clone(&key), cert)
-                        .await?
-                }
-                None => {
-                    let hash = Self::rsa_hash(handle, &key).await?;
-                    handle
-                        .authenticate_publickey(&user, PrivateKeyWithHashAlg::new(key, hash))
-                        .await?
-                }
+            let hash = Self::rsa_hash(handle, &key).await?;
+            let key = PrivateKeyWithHashAlg::new(Arc::new(key), hash);
+            let result = match certificate_for(file) {
+                Some(cert) => handle.authenticate_openssh_cert(&user, key, cert).await?,
+                None => handle.authenticate_publickey(&user, key).await?,
             };
             match Step::from(result) {
                 Step::Failed(next) => last = Step::Failed(next),

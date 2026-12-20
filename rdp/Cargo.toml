@@ -13,7 +13,7 @@ members = ["helper", "testing"]
 version = "1.2.0"
 edition = "2024"
 # The app's MSRV (rust-toolchain.toml at the repository's root applies here too).
-rust-version = "1.89"
+rust-version = "1.91.1"
 license = "GPL-3.0-or-later"
 authors = ["OpenSesh contributors"]
 homepage = "https://github.com/caixax/opensesh"

@@ -1,6 +1,6 @@
 # ADR 0002: Rust toolchain pinned to the MSRV (1.88), edition 2024
 
-- **Status:** accepted; the MSRV is 1.89 since [ADR 0026](0026-msrv-1.89-for-russh.md)
+- **Status:** accepted; the current MSRV is set by [ADR 0042](0042-msrv-for-the-s3-runtime.md)
 - **Date:** 2026-09-25
 - **Sprint:** 0
 

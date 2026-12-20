@@ -55,9 +55,9 @@ jobs:
       - name: Install the pinned Rust toolchain
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+      - uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
         with:
-          tool: cargo-deny@0.20.2,cargo-audit@0.22.2
+          tool: cargo-deny@0.21.0,cargo-audit@0.22.2
       # The `cargo xtask` alias is not --locked: fail fast here on a stale Cargo.lock.
       - name: Fetch dependencies (Cargo.lock is up to date)
         run: cargo fetch --locked
@@ -84,7 +84,7 @@ jobs:
         run: cargo audit
       - name: cargo-deny (RDP helper)
         run: cargo deny --manifest-path rdp/Cargo.toml --locked check
-      # rdp/.cargo/audit.toml lists the advisory it accepts, and why.
+      # rdp/.cargo/audit.toml lists the advisories it accepts, and why.
       - name: cargo-audit (RDP helper)
         working-directory: rdp
         run: cargo audit
@@ -122,6 +122,10 @@ jobs:
         env:
           # The remote monitor's test must find the busybox installed above.
           OPENSESH_EXPECT_BUSYBOX: "1"
+      - name: Check the standalone SSH spikes on Linux
+        run: |
+          cargo check --locked --target-dir target --manifest-path spikes/scp-fallback/Cargo.toml
+          cargo check --locked --target-dir target --manifest-path spikes/x11-forwarding/Cargo.toml
       - name: Translations are up to date (lupdate)
         run: cargo xtask i18n --check
       - name: Build the app

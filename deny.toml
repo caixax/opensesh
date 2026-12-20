@@ -1,5 +1,5 @@
 # cargo-deny configuration (https://embarkstudios.github.io/cargo-deny/), checked in CI.
-# Written for cargo-deny 0.20. Run locally with `cargo deny check`.
+# Written for cargo-deny 0.21. Run locally with `cargo deny check`.
 
 [graph]
 targets = [
@@ -16,16 +16,9 @@ all-features = false
 yanked = "deny"
 unmaintained = "workspace"
 ignore = [
-    # rsa (through ssh-key and russh), the Marvin timing attack: no fixed version exists. The
-    # vault uses RSA locally; the SSH client signs with RSA keys but never decrypts, one
-    # signature per connection, and agents sign outside OpenSesh (ADR 0024, ADR 0027). Reviewed
-    # each sprint.
-    { id = "RUSTSEC-2023-0071", reason = "RSA signs only, once per connection; no fixed release (ADR 0027)" },
-    # crypto-bigint 0.5.5 (through ssh-key 0.6 and elliptic-curve 0.13): operations meant to be
-    # constant-time could branch on secrets. 0.5 has no fixed release; the fixed 0.7 is the one
-    # russh signs with. The vault uses ssh-key 0.6 only to generate, read and convert keys on
-    # this computer, never to sign (ADR 0024). Until ssh-key 0.7 is stable.
-    { id = "RUSTSEC-2026-0387", reason = "crypto-bigint 0.5 only, for local key generation and conversion; no fixed 0.5 release (ADR 0024)" },
+    # Only the RDP stack still pins these prerelease dependencies (ADR 0034).
+    { id = "RUSTSEC-2023-0071", allow = ["picky@=7.0.0-rc.25", "sspi@=0.21.3", "winscard@=0.3.3"], reason = "The helper does not decrypt with an RSA private key" },
+    { id = "RUSTSEC-2026-0620", allow = ["ed25519-dalek@=3.0.0-rc.1", "picky@=7.0.0-rc.25", "sspi@=0.21.3", "x25519-dalek@=3.0.0-rc.1"], reason = "The pinned curve25519-dalek 5.0.0-rc.1 requires nightly and explicit unstable_avx512 selection for the affected backend. RDP builds on pinned stable Rust." },
 ]
 
 [licenses]

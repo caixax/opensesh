@@ -14,7 +14,7 @@
 use std::path::{Path, PathBuf};
 
 use base64ct::{Base64, Base64Unpadded, Encoding as _};
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit as _, Mac};
 use opensesh_core::fsutil;
 use sha1::Sha1;
 use ssh_key::sha2::{Digest as _, Sha256};
@@ -211,7 +211,7 @@ pub fn hashed_matches(field: &str, name: &str) -> bool {
     let (Ok(salt), Ok(hash)) = (Base64::decode_vec(salt), Base64::decode_vec(hash)) else {
         return false;
     };
-    let Ok(mut mac) = <Hmac<Sha1> as Mac>::new_from_slice(&salt) else {
+    let Ok(mut mac) = Hmac::<Sha1>::new_from_slice(&salt) else {
         return false;
     };
     mac.update(name.as_bytes());
@@ -456,7 +456,7 @@ mod tests {
         assert!(!hashed_matches(github, "[web]:2222"));
         // And the same computation built here.
         let salt = [7_u8; 20];
-        let mut mac = <Hmac<Sha1> as Mac>::new_from_slice(&salt).unwrap();
+        let mut mac = Hmac::<Sha1>::new_from_slice(&salt).unwrap();
         mac.update(b"[web]:2222");
         let hash = mac.finalize().into_bytes();
         let field = format!(

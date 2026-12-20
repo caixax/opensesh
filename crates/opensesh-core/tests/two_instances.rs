@@ -37,7 +37,7 @@ fn instance(path: &Path, name: &str, start: &Barrier) {
             2,
             None,
         );
-        if n % 3 == 0 {
+        if n.is_multiple_of(3) {
             writer.flush();
         }
         // The watcher noticed the other instance's save.

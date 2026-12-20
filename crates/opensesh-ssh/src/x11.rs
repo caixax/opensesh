@@ -378,7 +378,7 @@ pub fn cookie_from_xauth(output: &str) -> Option<Vec<u8>> {
     output.lines().find_map(|line| {
         let mut words = line.split_whitespace();
         let (_display, protocol, hex) = (words.next()?, words.next()?, words.next()?);
-        if protocol != MIT_MAGIC_COOKIE || hex.len() % 2 != 0 {
+        if protocol != MIT_MAGIC_COOKIE || !hex.len().is_multiple_of(2) {
             return None;
         }
         (0..hex.len())

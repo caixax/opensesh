@@ -4,6 +4,8 @@
 //! encrypts them); an imported key's passphrase is only needed to import it. Exporting can set a
 //! new passphrase.
 
+use rand::{SeedableRng as _, rngs::StdRng};
+use ssh_key::getrandom::SysRng;
 use ssh_key::{Algorithm, EcdsaCurve, HashAlg, LineEnding, PrivateKey, PublicKey};
 use zeroize::Zeroizing;
 
@@ -167,7 +169,9 @@ pub struct KeyInfo {
 ///
 /// When the random generator or the key generation fails.
 pub fn generate(kind: KeyType, comment: &str) -> Result<PrivateKey, KeyError> {
-    let mut key = PrivateKey::random(&mut rand_core::OsRng, kind.algorithm())
+    let mut rng =
+        StdRng::try_from_rng(&mut SysRng).map_err(|error| KeyError::Generate(error.to_string()))?;
+    let mut key = PrivateKey::random(&mut rng, kind.algorithm())
         .map_err(|error| KeyError::Generate(error.to_string()))?;
     key.set_comment(comment);
     Ok(key)
@@ -306,7 +310,7 @@ pub fn export_openssh(
 ) -> Result<Zeroizing<String>, KeyError> {
     let encoded = match passphrase.filter(|passphrase| !passphrase.is_empty()) {
         Some(passphrase) => key
-            .encrypt(&mut rand_core::OsRng, passphrase)
+            .encrypt(&mut SysRng, passphrase)
             .and_then(|encrypted| encrypted.to_openssh(LineEnding::LF)),
         None => key.to_openssh(LineEnding::LF),
     };
@@ -342,7 +346,7 @@ pub fn public_info(key: &PublicKey) -> KeyInfo {
         bits,
         public: key.to_openssh().unwrap_or_default(),
         fingerprint: key.fingerprint(HashAlg::Sha256).to_string(),
-        comment: key.comment().to_owned(),
+        comment: String::from_utf8_lossy(key.comment().as_bytes()).into_owned(),
     }
 }
 
@@ -361,9 +365,7 @@ fn rsa_bits(key: &PublicKey) -> u32 {
     let Some(rsa) = key.key_data().rsa() else {
         return 0;
     };
-    let Some(bytes) = rsa.n.as_positive_bytes() else {
-        return 0;
-    };
+    let bytes = rsa.n().as_bytes();
     let Some(first) = bytes.first() else {
         return 0;
     };

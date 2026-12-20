@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Changed
+
+- Building OpenSesh from source now requires Rust 1.91.1 (ADR 0042).
+- Updated file watching (`notify`), text decoding (`encoding_rs`), HTTP downloads (`ureq`) and the CI tool installer.
+
+### Security
+
+- Updated the SSH client and key vault to `russh` 0.66.2, `ssh-key` 0.7.1 and `hmac` 0.13.0. Both use the patched `p521` and `curve25519-dalek`. The RDP helper still uses its separately pinned dependencies on stable Rust.
+- Updated the S3 JSON runtime to `aws-smithy-json` 0.62.7 and updated `serde_json` and `url` in the application and RDP helper.
+
 ## [1.2.0] - 2026-11-20
 
 ### Added

@@ -17,9 +17,9 @@ use aes::Aes256;
 use base64ct::Encoding as _;
 use cbc::cipher::block_padding::NoPadding;
 use cbc::cipher::{BlockDecryptMut, KeyIvInit};
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit as _, Mac};
 use sha1::{Digest as _, Sha1};
-use ssh_encoding::Decode;
+use ssh_encoding::{Decode, Decoder};
 use ssh_key::private::{Ed25519Keypair, KeypairData};
 use ssh_key::sha2::Sha256;
 use ssh_key::{PrivateKey, PublicKey};
@@ -88,8 +88,7 @@ pub fn parse(text: &str, passphrase: Option<&[u8]>) -> Result<PrivateKey, KeyErr
             decrypt(&derived[..32], &derived[32..48], &mut private)?;
         }
         let mac_key: &[u8] = if encrypted { &derived[48..80] } else { &[] };
-        let mut mac =
-            <Hmac<Sha256> as Mac>::new_from_slice(mac_key).map_err(|_| damaged("MAC key"))?;
+        let mut mac = Hmac::<Sha256>::new_from_slice(mac_key).map_err(|_| damaged("MAC key"))?;
         mac_input(&fields, &private, |data| mac.update(data));
         mac.verify_slice(&fields.mac).is_ok()
     } else {
@@ -107,8 +106,7 @@ pub fn parse(text: &str, passphrase: Option<&[u8]>) -> Result<PrivateKey, KeyErr
         mac_key.update(b"putty-private-key-file-mac-key");
         mac_key.update(passphrase);
         let mac_key = Zeroizing::new(mac_key.finalize().to_vec());
-        let mut mac =
-            <Hmac<Sha1> as Mac>::new_from_slice(&mac_key).map_err(|_| damaged("MAC key"))?;
+        let mut mac = Hmac::<Sha1>::new_from_slice(&mac_key).map_err(|_| damaged("MAC key"))?;
         mac_input(&fields, &private, |data| mac.update(data));
         mac.verify_slice(&fields.mac).is_ok()
     };
@@ -127,7 +125,7 @@ fn damaged(what: &str) -> KeyError {
 }
 
 fn decrypt(key: &[u8], iv: &[u8], data: &mut [u8]) -> Result<(), KeyError> {
-    if data.len() % 16 != 0 {
+    if !data.len().is_multiple_of(16) {
         return Err(damaged("the private part isn't whole AES blocks"));
     }
     cbc::Decryptor::<Aes256>::new_from_slices(key, iv)
@@ -269,7 +267,7 @@ fn count(text: &str) -> Result<usize, KeyError> {
 
 fn hex(text: &str) -> Result<Vec<u8>, KeyError> {
     let text = text.trim();
-    if text.len() % 2 != 0 || text.len() > 256 {
+    if !text.len().is_multiple_of(2) || text.len() > 256 {
         return Err(damaged("bad hex"));
     }
     (0..text.len())
@@ -361,7 +359,7 @@ fn build_key(fields: &Fields<'_>, private: &[u8]) -> Result<PrivateKey, KeyError
 }
 
 fn decode_keypair(encoded: &[u8]) -> Result<KeypairData, KeyError> {
-    let mut reader = encoded;
+    let mut reader = Decoder::from_bytes(encoded).map_err(|_| damaged("private key"))?;
     KeypairData::decode(&mut reader).map_err(|_| damaged("private key"))
 }
 

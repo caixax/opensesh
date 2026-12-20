@@ -32,7 +32,7 @@ default-members = [
 version = "1.2.0"
 edition = "2024"
 # MSRV: see docs/adr/0002-toolchain-and-msrv.md. Keep in sync with rust-toolchain.toml.
-rust-version = "1.89"
+rust-version = "1.91.1"
 license = "GPL-3.0-or-later"
 authors = ["OpenSesh contributors"]
 homepage = "https://github.com/caixax/opensesh"
@@ -80,12 +80,12 @@ tracing-subscriber = { version = "0.3.23", default-features = false }
 # Config and platform
 directories = "6.0.0"
 # Terminal encodings other than UTF-8 (Sprint 3, opensesh-term).
-encoding_rs = "0.8.42"
+encoding_rs = "0.8.44"
 # PuTTY's sessions in the Windows registry (Sprint 16, opensesh-import).
 winreg = "0.56.0"
-notify = { version = "8.2.0", default-features = false, features = ["macos_fsevent"] }
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
+notify = { version = "8.2.2", default-features = false, features = ["macos_fsevent"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 toml = "1.1.6"
 # iTerm2 `.itermcolors` theme import (an XML property list; opensesh-core).
 quick-xml = "0.42.0"
@@ -97,29 +97,31 @@ ulid = "3.0.0"
 # One running instance and the `opensesh` CLI: local sockets (ADR 0021).
 interprocess = "2.4.6"
 
-# Vault, identities and SSH keys (Sprint 6, opensesh-vault; ADR 0024). The RustCrypto crates
-# follow the generation of ssh-key 0.6 (rand_core 0.6, digest 0.10, cipher 0.4), so one copy of
-# each primitive is linked; `ssh_key::sha2` is its SHA-2.
+# Vault, identities and SSH keys (Sprint 6, opensesh-vault; ADR 0024).
 argon2 = { version = "0.5.3", default-features = false, features = ["alloc"] }
 chacha20poly1305 = { version = "0.10.1", default-features = false, features = ["alloc"] }
+rand = { version = "0.10.3", default-features = false, features = ["std_rng"] }
 rand_core = { version = "0.6.4", features = ["getrandom"] }
 secrecy = "0.10.3"
 zeroize = "1.9.1"
-ssh-key = { version = "0.6.7", features = ["ed25519", "p256", "p384", "p521", "rsa", "encryption", "getrandom"] }
-ssh-encoding = "0.2.0"
+ssh-key = { version = "0.7.1", features = ["ed25519", "p256", "p384", "p521", "rsa", "encryption", "getrandom"] }
+ssh-encoding = "0.4.2"
 base64ct = { version = "1.8.3", features = ["alloc"] }
 # PuTTY .ppk keys (v2: SHA-1 and HMAC-SHA-1; v3: Argon2 and HMAC-SHA-256; both AES-256-CBC).
 aes = "0.8.4"
 cbc = "0.1.2"
-hmac = "0.12.1"
-sha1 = "0.10.7"
+hmac = "0.13.0"
+sha1 = "0.11.0"
 # The system keyring: Credential Manager on Windows, Secret Service on Linux (ADR 0023).
 keyring = "4.2.0"
 
 # SSH client (Sprint 7, opensesh-ssh; ADR 0027). `ring` instead of the default `aws-lc-rs`, which
-# needs NASM or CMake on some platforms; `des` for the legacy 3des-cbc cipher. 0.63.3 needs Rust
-# 1.89 (ADR 0026).
-russh = { version = "0.65.1", default-features = false, features = ["ring", "flate2", "rsa", "des"] }
+# needs NASM or CMake on some platforms. Enable the algorithms offered by the modern and
+# legacy profiles explicitly (russh 0.66 gates each algorithm family separately).
+russh = { version = "0.66.2", default-features = false, features = [
+    "ring", "flate2", "cipher-aes-ctr", "cipher-aes-gcm", "cipher-aes-cbc", "cipher-3des",
+    "kex-dh", "kex-ecdh", "kex-mlkem", "key-ecdsa", "key-rsa", "key-encryption", "hash-sha1",
+] }
 # SFTP over a channel of the SSH connection, client and (for tests) server (Sprint 8, ADR 0028).
 russh-sftp = "3.0.1"
 # Pageant on Windows (named pipe or WM_COPYDATA), the agent russh itself uses; signing only.
@@ -138,7 +140,7 @@ x509-cert = { version = "0.3.0", default-features = false, features = ["std"] }
 regex = "1.13.1"
 sha2 = "0.11.1"
 tar = "0.4.46"
-ureq = "3.5.1"
+ureq = "3.5.2"
 # Exact pin: zip may raise its MSRV (1.88 today) in any minor release. Reading deflate entries is
 # all `cargo xtask fonts` needs.
 zip = { version = "=9.1.3", default-features = false, features = ["deflate-flate2-zlib-rs"] }
@@ -190,7 +192,7 @@ large_futures = "warn"
 
 # Debug builds and tests: unoptimized, generating an RSA-4096 key takes over a minute and
 # Argon2 seconds. Optimizing the arithmetic crates alone brings them to release speed.
-[profile.dev.package.num-bigint-dig]
+[profile.dev.package.crypto-bigint]
 opt-level = 3
 [profile.dev.package.rsa]
 opt-level = 3

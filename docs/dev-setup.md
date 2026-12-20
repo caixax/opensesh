@@ -2,7 +2,7 @@
 
 OpenSesh is a Cargo workspace. The GUI (`opensesh-app`) links against Qt 6 through [cxx-qt](https://github.com/KDAB/cxx-qt), so building it needs:
 
-1. **Rust through rustup.** The toolchain (1.89.0, the MSRV) is pinned in `rust-toolchain.toml` and installed automatically the first time you run `cargo` in the repository. Distro compilers are too old (Debian 13 ships 1.85, Ubuntu 24.04 ships 1.75).
+1. **Rust through rustup.** The toolchain (1.91.1, the MSRV) is pinned in `rust-toolchain.toml` and installed automatically the first time you run `cargo` in the repository. Distro compilers are too old (Debian 13 ships 1.85, Ubuntu 24.04 ships 1.75).
 2. **A C++17 compiler.** GCC or Clang on Linux, MSVC on Windows.
 3. **Qt 6.8 or newer**, with the Base, Declarative (QML/Quick), SVG, Wayland and Tools modules. See [ADR 0003](adr/0003-qt-version-and-installation.md).
 
@@ -198,7 +198,7 @@ cargo test --workspace
 cargo xtask lint-qml          # QML: no hardcoded colors, no strings without qsTr()
 cargo xtask i18n --check      # translations up to date; run cargo xtask i18n after changing QML strings (needs the Qt linguist tools)
 cargo xtask icons             # regenerate icons; CI fails if the result differs from the committed files
-cargo deny check              # licenses, advisories, bans, sources (cargo install cargo-deny@0.20.2)
+cargo deny check              # licenses, advisories, bans, sources (cargo install cargo-deny@0.21.0)
 cargo audit                   # RustSec vulnerabilities (cargo install cargo-audit@0.22.2)
 ```
 
